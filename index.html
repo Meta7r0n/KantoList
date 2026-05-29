@@ -14,18 +14,18 @@ html,body{margin:0;width:100%;height:100%;background:#0f172a;color:white;font-fa
 <script>
 (function(){
 var SRC='https://raw.githubusercontent.com/Meta7r0n/KantoList/c9e4a2fc44f365f6c97f1e2d5daaef0871aaf21b/index.html';
+function all(s,a,b){return String(s).split(a).join(b);}
 function fail(msg){document.body.innerHTML='<div class="boot"><div><div class="ball"></div><h1>V0.5.3 load failed</h1><p>'+String(msg||'Unknown error')+'</p></div></div>';}
 fetch(SRC+'?v='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('Could not load V0.5.2 base');return r.text();}).then(function(html){
-  html=html
-    .replace('National Pokédex Achievement Badges Build','National Pokédex Achievement Badges Scroll Fix')
-    .replace('V0.5.2: achievement badges + stats dashboard.','V0.5.3: scrollable expanded panel + achievements.')
-    .replace('statsV052Style','statsV053Style')
-    .replace('statsV052Style','statsV053Style')
-    .replace('.header-collapse-row{display:flex!important;', 'header{max-height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.header-collapse-row{display:flex!important;')
-    .replace('body.header-collapsed header{padding-bottom:8px!important}', 'body.header-collapsed header{padding-bottom:8px!important;max-height:none;overflow:visible}')
-    .replace('V0.5.2-ACHIEVEMENTS','V0.5.3-PANEL-SCROLL')
-    .replace('V0.5.2 load failed','V0.5.3 load failed');
-  if(html.indexOf('V0.5.3-PANEL-SCROLL')===-1 || html.indexOf('max-height:100dvh')===-1) throw new Error('V0.5.3 scroll patch markers were not applied.');
+  html=all(html,'National Pokédex Achievement Badges Build','National Pokédex Achievement Badges Scroll Fix');
+  html=all(html,'Loading Pokédex Achievement Badges…','Loading Pokédex Achievement Badges…');
+  html=all(html,'V0.5.2: achievement badges + stats dashboard.','V0.5.3: scrollable expanded panel + achievements.');
+  html=all(html,'statsV052Style','statsV053Style');
+  html=all(html,'V0.5.2-ACHIEVEMENTS','V0.5.3-PANEL-SCROLL');
+  html=all(html,'V0.5.2 load failed','V0.5.3 load failed');
+  html=all(html,'.header-collapse-row{display:flex!important;', 'header{max-height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.header-collapse-row{display:flex!important;');
+  html=all(html,'body.header-collapsed header{padding-bottom:8px!important}', 'body.header-collapsed header{padding-bottom:8px!important;max-height:none;overflow:visible}');
+  if(html.indexOf('V0.5.3-PANEL-SCROLL')===-1 || html.indexOf('max-height:100dvh')===-1 || html.indexOf("indexOf('V0.5.2-ACHIEVEMENTS')")!==-1) throw new Error('V0.5.3 patch markers were not fully applied.');
   document.open();document.write(html);document.close();
 }).catch(function(e){fail(e.message||e);});
 })();
