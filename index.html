@@ -4,77 +4,115 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ef4444">
-<title>National Pokédex Search UX Build</title>
+<title>National Pokédex Owned Wishlist Build</title>
 <style>
 html,body{margin:0;width:100%;height:100%;background:#0f172a;color:white;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden}.boot{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:linear-gradient(135deg,#ef4444,#2563eb,#7c3aed)}.ball{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:linear-gradient(#ef4444 0 48%,#111827 49% 52%,#fff 53%);box-shadow:0 20px 50px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
-<div class="boot"><div><div class="ball"></div><h1>Loading Pokédex Search UX…</h1><p>V0.5.4: quick search dock + achievements.</p></div></div>
+<div class="boot"><div><div class="ball"></div><h1>Loading Pokédex Owned/Wishlist Filters…</h1><p>V0.5.5: owned, missing, and wishlist filters.</p></div></div>
 <script>
 (function(){
-var SRC='https://raw.githubusercontent.com/Meta7r0n/KantoList/c9e4a2fc44f365f6c97f1e2d5daaef0871aaf21b/index.html';
+var SRC='https://raw.githubusercontent.com/Meta7r0n/KantoList/stable-v0.5.4/index.html';
 function all(s,a,b){return String(s).split(a).join(b);}
-function fail(msg){document.body.innerHTML='<div class="boot"><div><div class="ball"></div><h1>V0.5.4 load failed</h1><p>'+String(msg||'Unknown error')+'</p></div></div>';}
-fetch(SRC+'?v='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('Could not load V0.5.2 base');return r.text();}).then(function(html){
-  html=all(html,'National Pokédex Achievement Badges Build','National Pokédex Search UX Build');
-  html=all(html,'Loading Pokédex Achievement Badges…','Loading Pokédex Search UX…');
-  html=all(html,'V0.5.2: achievement badges + stats dashboard.','V0.5.4: quick search dock + achievements.');
-  html=all(html,'statsV052Style','statsV054Style');
-  html=all(html,'V0.5.2-ACHIEVEMENTS','V0.5.4-SEARCH-UX');
-  html=all(html,'V0.5.2 load failed','V0.5.4 load failed');
-  html=all(html,'.header-collapse-row{display:flex!important;', 'header{max-height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.header-collapse-row{display:flex!important;');
-  html=all(html,'body.header-collapsed header{padding-bottom:8px!important}', 'body.header-collapsed header{padding-bottom:8px!important;max-height:none;overflow:visible}');
-  html=all(html,'function injectStats(){', `function injectSearchUX(){
+function fail(msg){document.body.innerHTML='<div class="boot"><div><div class="ball"></div><h1>V0.5.5 load failed</h1><p>'+String(msg||'Unknown error')+'</p></div></div>';}
+fetch(SRC+'?v='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('Could not load stable-v0.5.4 base');return r.text();}).then(function(html){
+  html=all(html,'National Pokédex Search UX Build','National Pokédex Owned Wishlist Build');
+  html=all(html,'Loading Pokédex Search UX…','Loading Pokédex Owned/Wishlist Filters…');
+  html=all(html,'V0.5.4: quick search dock + achievements.','V0.5.5: owned, missing, and wishlist filters.');
+  html=all(html,'searchV054Style','searchV055Style');
+  html=all(html,'V0.5.4-SEARCH-UX','V0.5.5-OWNED-WISHLIST');
+  html=all(html,'V0.5.4 load failed','V0.5.5 load failed');
+  html=all(html,'function injectSearchUX(){', `function injectCollectionFiltersUX(){
   if(!doc || !doc.body) return;
-  if(!doc.getElementById('searchV054Style')){
+  var KEY='nationalDexWishlist.v055';
+  function readWish(){try{return JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){return[]}}
+  function writeWish(list){try{localStorage.setItem(KEY,JSON.stringify(list));}catch(e){}}
+  function getNum(row){var b=row&&row.querySelector('[data-num]');return b?b.dataset.num:'';}
+  function getBox(row){return row?row.querySelector('input[type="checkbox"][data-num]'):null;}
+  function wishSet(){var set={};readWish().forEach(function(n){set[n]=true});return set;}
+  function ensureStyle(){
+    if(doc.getElementById('collectionFiltersV055Style')) return;
     var css=doc.createElement('style');
-    css.id='searchV054Style';
-    css.textContent='.search-dock{position:sticky;top:0;z-index:9;background:linear-gradient(135deg,rgba(239,68,68,.97),rgba(37,99,235,.97),rgba(124,58,237,.97));padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.16);box-shadow:0 8px 24px rgba(15,23,42,.22)}.search-dock-inner{max-width:940px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.quick-search-wrap{position:relative}.quick-search-wrap input{width:100%;border:0;border-radius:999px;padding:12px 44px 12px 15px;font-size:16px;outline:none;background:white;color:#111827;font-weight:750}.quick-clear{position:absolute;right:7px;top:50%;transform:translateY(-50%);border:0;border-radius:999px;background:#e5e7eb;color:#172554;font-weight:1000;width:31px;height:31px;display:grid;place-items:center;cursor:pointer}.quick-result-count{font-size:.74rem;color:#fff3a4;font-weight:950;white-space:nowrap;min-width:86px;text-align:right}.quick-no-results{display:none;max-width:940px;margin:7px auto 0;color:#fff3a4;font-weight:900;font-size:.82rem}.search-dock.no-results .quick-no-results{display:block}.search-dock.searching{box-shadow:0 10px 30px rgba(0,0,0,.28)}body.header-collapsed .search-dock{position:sticky;top:0}main.search-active .region-section.search-hidden{display:none!important}@media(max-width:700px){.search-dock-inner{grid-template-columns:1fr}.quick-result-count{text-align:left;padding-left:6px}.quick-search-wrap input{padding-top:11px;padding-bottom:11px}}';
+    css.id='collectionFiltersV055Style';
+    css.textContent='.collection-filter-bar{max-width:940px;margin:7px auto 0;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.collection-filter-bar select{width:100%;border:0;border-radius:999px;background:#e5e7eb;color:#172554;font-weight:950;padding:10px 12px;font-size:.86rem}.collection-filter-status{font-size:.74rem;color:#fff3a4;font-weight:950;text-align:right;white-space:nowrap}.row.collection-hidden{display:none!important}.wishlist-star{border:0;border-radius:999px;background:#e5e7eb;color:#64748b;font-weight:1000;width:30px;height:30px;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}.wishlist-star.active{background:#ffcb05;color:#172554}.row.wishlisted{box-shadow:inset 4px 0 0 #ffcb05}@media(max-width:700px){.collection-filter-bar{grid-template-columns:1fr}.collection-filter-status{text-align:left;padding-left:6px}}';
     doc.head.appendChild(css);
   }
-  if(!$('quickSearchDock')){
-    var main=doc.querySelector('main');
-    var html='<section class="search-dock" id="quickSearchDock" aria-label="Quick Pokémon search"><div class="search-dock-inner"><div class="quick-search-wrap"><input id="quickPokemonSearch" type="search" placeholder="Search Pokémon name or #..." autocomplete="off"><button class="quick-clear" type="button" id="quickSearchClear" aria-label="Clear search">×</button></div><div class="quick-result-count" id="quickSearchCount">Search ready</div></div><div class="quick-no-results" id="quickNoResults">No Pokémon found. Try another spelling or Pokédex number.</div></section>';
-    if(main) main.insertAdjacentHTML('beforebegin',html); else doc.body.insertAdjacentHTML('afterbegin',html);
+  function ensureControls(){
+    var dock=doc.getElementById('quickSearchDock');
+    if(!dock || doc.getElementById('collectionViewFilter')) return;
+    dock.insertAdjacentHTML('beforeend','<div class="collection-filter-bar"><select id="collectionViewFilter" aria-label="Collection view filter"><option value="all">Show All Pokémon</option><option value="owned">Show Owned / Checked</option><option value="missing">Show Missing / Unchecked</option><option value="wishlist">Show Wishlist Only</option><option value="missing-wishlist">Show Missing + Wishlist</option></select><div class="collection-filter-status" id="collectionFilterStatus">Collection filter ready</div></div>');
+    var sel=doc.getElementById('collectionViewFilter');
+    if(sel&&!sel._wired){sel.addEventListener('change',applyCollectionFilter);sel._wired=true;}
   }
-  var input=$('quickPokemonSearch'), clear=$('quickSearchClear');
-  if(input && !input._wired){
-    input.addEventListener('input',function(){runQuickSearch(input.value);});
-    input.addEventListener('keydown',function(e){if(e.key==='Enter'){var visible=rows().filter(function(r){return !r.classList.contains('search-hidden')});if(visible.length===1){var btn=visible[0].querySelector('.pokemon-name');if(btn&&win.Dex&&win.Dex.openPokemon){e.preventDefault();win.Dex.openPokemon(btn);}}}});
-    input._wired=true;
+  function ensureStars(){
+    var wishes=wishSet();
+    rows().forEach(function(row){
+      var num=getNum(row); if(!num) return;
+      if(!row.querySelector('.wishlist-star')){
+        var star=doc.createElement('button');
+        star.type='button'; star.className='wishlist-star'; star.setAttribute('aria-label','Toggle wishlist for #'+num); star.textContent='☆';
+        star.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();toggleWish(num);});
+        row.appendChild(star);
+      }
+      row.classList.toggle('wishlisted',!!wishes[num]);
+      var s=row.querySelector('.wishlist-star'); if(s){s.classList.toggle('active',!!wishes[num]);s.textContent=wishes[num]?'★':'☆';}
+    });
   }
-  if(clear && !clear._wired){clear.addEventListener('click',function(){input.value='';runQuickSearch('');input.focus();});clear._wired=true;}
-  var oldSearch=$('search');
-  if(oldSearch && !oldSearch._v054Mirror){oldSearch.addEventListener('input',function(){if(input && input.value!==oldSearch.value){input.value=oldSearch.value;setTimeout(function(){updateQuickCount(oldSearch.value);},0);}});oldSearch._v054Mirror=true;}
-  updateQuickCount(input?input.value:'');
+  function toggleWish(num){
+    var list=readWish();
+    var i=list.indexOf(num);
+    if(i===-1) list.push(num); else list.splice(i,1);
+    list.sort(function(a,b){return parseInt(a,10)-parseInt(b,10)});
+    writeWish(list);
+    ensureStars();
+    applyCollectionFilter();
+    try{var st=doc.getElementById('statusLine'); if(st)st.textContent=(i===-1?'Added #'+num+' to wishlist.':'Removed #'+num+' from wishlist.');}catch(e){}
+  }
+  function visibleBase(row){return !row.classList.contains('search-hidden');}
+  function applyCollectionFilter(){
+    ensureStars();
+    var sel=doc.getElementById('collectionViewFilter');
+    var mode=sel?sel.value:'all';
+    var wishes=wishSet();
+    var shown=0, owned=0, missing=0, wished=0;
+    rows().forEach(function(row){
+      var box=getBox(row), num=getNum(row), isOwned=!!(box&&box.checked), isWish=!!wishes[num];
+      if(isOwned) owned++; else missing++;
+      if(isWish) wished++;
+      var pass=true;
+      if(mode==='owned') pass=isOwned;
+      else if(mode==='missing') pass=!isOwned;
+      else if(mode==='wishlist') pass=isWish;
+      else if(mode==='missing-wishlist') pass=!isOwned && isWish;
+      row.classList.toggle('collection-hidden',!pass);
+      if(pass && visibleBase(row)) shown++;
+    });
+    Array.prototype.slice.call(doc.querySelectorAll('.region-section')).forEach(function(section){
+      var any=Array.prototype.slice.call(section.querySelectorAll('.row')).some(function(row){return !row.classList.contains('search-hidden')&&!row.classList.contains('collection-hidden');});
+      section.classList.toggle('search-hidden',!any);
+    });
+    var cs=doc.getElementById('collectionFilterStatus');
+    if(cs) cs.textContent=shown+' shown · '+owned+' owned · '+missing+' missing · '+wished+' wished';
+    var qc=doc.getElementById('quickSearchCount');
+    if(qc){var q=doc.getElementById('quickPokemonSearch');var hasQ=q&&q.value.trim();qc.textContent=(hasQ?shown+' result'+(shown===1?'':'s'):'Search '+rows().length+' Pokémon');}
+    var dock=doc.getElementById('quickSearchDock');
+    if(dock)dock.classList.toggle('no-results',shown===0);
+  }
+  ensureStyle();
+  ensureControls();
+  ensureStars();
+  if(!injectCollectionFiltersUX._docWired){
+    doc.addEventListener('change',function(e){if(e.target&&e.target.matches&&e.target.matches('input[type="checkbox"][data-num]'))setTimeout(applyCollectionFilter,0);});
+    injectCollectionFiltersUX._docWired=true;
+  }
+  win.DexWishlist={apply:applyCollectionFilter,reset:function(){writeWish([]);ensureStars();applyCollectionFilter();}};
+  applyCollectionFilter();
 }
-function qnorm(v){return String(v||'').toLowerCase().replace(/[^a-z0-9♀♂]+/g,'');}
-function runQuickSearch(raw){
-  var q=qnorm(raw), allRadio=$('region-All'), old=$('search'), main=doc.querySelector('main'), dock=$('quickSearchDock');
-  if(q && allRadio && !allRadio.checked){allRadio.checked=true;}
-  if(old) old.value=raw;
-  if(main) main.classList.toggle('search-active',!!q);
-  if(dock) dock.classList.toggle('searching',!!q);
-  rows().forEach(function(row){
-    var hay=qnorm((row.dataset.search||'')+' '+(row.textContent||''));
-    var num=row.querySelector('[data-num]') ? row.querySelector('[data-num]').dataset.num : '';
-    var match=!q || hay.indexOf(q)!==-1 || String(parseInt(num||'0',10))===String(parseInt(raw||'0',10));
-    row.classList.toggle('search-hidden',!match);
-  });
-  var secs=Array.prototype.slice.call(doc.querySelectorAll('.region-section'));
-  secs.forEach(function(section){var any=Array.prototype.slice.call(section.querySelectorAll('.row')).some(function(row){return !row.classList.contains('search-hidden');});section.classList.toggle('search-hidden',!any);});
-  updateQuickCount(raw);
-  if(win.Dex && win.Dex.progress) try{win.Dex.progress();}catch(e){}
-}
-function updateQuickCount(raw){
-  var q=qnorm(raw), total=rows().length, visible=rows().filter(function(r){return !r.classList.contains('search-hidden')}).length, c=$('quickSearchCount'), dock=$('quickSearchDock');
-  if(c)c.textContent=q?(visible+' result'+(visible===1?'':'s')):('Search '+total+' Pokémon');
-  if(dock)dock.classList.toggle('no-results',!!q && visible===0);
-}
-function injectStats(){`);
-  html=all(html,'injectStats();apply();','injectStats();injectSearchUX();apply();');
-  if(html.indexOf('V0.5.4-SEARCH-UX')===-1 || html.indexOf('injectSearchUX')===-1 || html.indexOf('quickPokemonSearch')===-1 || html.indexOf('max-height:100dvh')===-1 || html.indexOf("indexOf('V0.5.2-ACHIEVEMENTS')")!==-1) throw new Error('V0.5.4 search patch markers were not fully applied.');
+function injectSearchUX(){`);
+  html=all(html,'updateQuickCount(raw);\n  if(win.Dex && win.Dex.progress)', 'updateQuickCount(raw);\n  if(win.DexWishlist&&win.DexWishlist.apply) win.DexWishlist.apply();\n  if(win.Dex && win.Dex.progress)');
+  html=all(html,'injectStats();injectSearchUX();apply();','injectStats();injectSearchUX();injectCollectionFiltersUX();apply();');
+  if(html.indexOf('V0.5.5-OWNED-WISHLIST')===-1 || html.indexOf('injectCollectionFiltersUX')===-1 || html.indexOf('collectionViewFilter')===-1 || html.indexOf('wishlist-star')===-1) throw new Error('V0.5.5 wishlist patch markers were not applied.');
   document.open();document.write(html);document.close();
 }).catch(function(e){fail(e.message||e);});
 })();
