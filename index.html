@@ -4,115 +4,86 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ef4444">
-<title>National Pokédex Owned Wishlist Build</title>
+<title>National Pokédex Collection Profile Build</title>
 <style>
 html,body{margin:0;width:100%;height:100%;background:#0f172a;color:white;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden}.boot{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:linear-gradient(135deg,#ef4444,#2563eb,#7c3aed)}.ball{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:linear-gradient(#ef4444 0 48%,#111827 49% 52%,#fff 53%);box-shadow:0 20px 50px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
-<div class="boot"><div><div class="ball"></div><h1>Loading Pokédex Owned/Wishlist Filters…</h1><p>V0.5.5: owned, missing, and wishlist filters.</p></div></div>
+<div class="boot"><div><div class="ball"></div><h1>Loading Pokédex Collection Profile…</h1><p>V0.5.6: collection profile summary.</p></div></div>
 <script>
 (function(){
-var SRC='https://raw.githubusercontent.com/Meta7r0n/KantoList/stable-v0.5.4/index.html';
+var SRC='https://raw.githubusercontent.com/Meta7r0n/KantoList/stable-v0.5.5/index.html';
 function all(s,a,b){return String(s).split(a).join(b);}
-function fail(msg){document.body.innerHTML='<div class="boot"><div><div class="ball"></div><h1>V0.5.5 load failed</h1><p>'+String(msg||'Unknown error')+'</p></div></div>';}
-fetch(SRC+'?v='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('Could not load stable-v0.5.4 base');return r.text();}).then(function(html){
-  html=all(html,'National Pokédex Search UX Build','National Pokédex Owned Wishlist Build');
-  html=all(html,'Loading Pokédex Search UX…','Loading Pokédex Owned/Wishlist Filters…');
-  html=all(html,'V0.5.4: quick search dock + achievements.','V0.5.5: owned, missing, and wishlist filters.');
-  html=all(html,'searchV054Style','searchV055Style');
-  html=all(html,'V0.5.4-SEARCH-UX','V0.5.5-OWNED-WISHLIST');
-  html=all(html,'V0.5.4 load failed','V0.5.5 load failed');
-  html=all(html,'function injectSearchUX(){', `function injectCollectionFiltersUX(){
+function fail(msg){document.body.innerHTML='<div class="boot"><div><div class="ball"></div><h1>V0.5.6 load failed</h1><p>'+String(msg||'Unknown error')+'</p></div></div>';}
+fetch(SRC+'?v='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('Could not load stable-v0.5.5 base');return r.text();}).then(function(html){
+  html=all(html,'National Pokédex Owned Wishlist Build','National Pokédex Collection Profile Build');
+  html=all(html,'Loading Pokédex Owned/Wishlist Filters…','Loading Pokédex Collection Profile…');
+  html=all(html,'V0.5.5: owned, missing, and wishlist filters.','V0.5.6: collection profile summary.');
+  html=all(html,'V0.5.5-OWNED-WISHLIST','V0.5.6-COLLECTION-PROFILE');
+  html=all(html,'V0.5.5 load failed','V0.5.6 load failed');
+  html=all(html,'function injectCollectionFiltersUX(){', `function injectCollectionProfileUX(){
   if(!doc || !doc.body) return;
-  var KEY='nationalDexWishlist.v055';
-  function readWish(){try{return JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){return[]}}
-  function writeWish(list){try{localStorage.setItem(KEY,JSON.stringify(list));}catch(e){}}
-  function getNum(row){var b=row&&row.querySelector('[data-num]');return b?b.dataset.num:'';}
+  var WISH_KEY='nationalDexWishlist.v055';
+  function readWish(){try{return JSON.parse(localStorage.getItem(WISH_KEY)||'[]');}catch(e){return[]}}
   function getBox(row){return row?row.querySelector('input[type="checkbox"][data-num]'):null;}
-  function wishSet(){var set={};readWish().forEach(function(n){set[n]=true});return set;}
-  function ensureStyle(){
-    if(doc.getElementById('collectionFiltersV055Style')) return;
+  function getNum(row){var b=getBox(row);return b?b.dataset.num:'';}
+  function getName(row){var n=row&&row.querySelector('.pokemon-name');return n?n.textContent.trim():'';}
+  function pct(a,b){return b?Math.round(a/b*100):0;}
+  function ensureProfileStyle(){
+    if(doc.getElementById('collectionProfileV056Style')) return;
     var css=doc.createElement('style');
-    css.id='collectionFiltersV055Style';
-    css.textContent='.collection-filter-bar{max-width:940px;margin:7px auto 0;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.collection-filter-bar select{width:100%;border:0;border-radius:999px;background:#e5e7eb;color:#172554;font-weight:950;padding:10px 12px;font-size:.86rem}.collection-filter-status{font-size:.74rem;color:#fff3a4;font-weight:950;text-align:right;white-space:nowrap}.row.collection-hidden{display:none!important}.wishlist-star{border:0;border-radius:999px;background:#e5e7eb;color:#64748b;font-weight:1000;width:30px;height:30px;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}.wishlist-star.active{background:#ffcb05;color:#172554}.row.wishlisted{box-shadow:inset 4px 0 0 #ffcb05}@media(max-width:700px){.collection-filter-bar{grid-template-columns:1fr}.collection-filter-status{text-align:left;padding-left:6px}}';
+    css.id='collectionProfileV056Style';
+    css.textContent='.collection-profile-panel{margin:0 0 9px;padding:11px;border:1px solid rgba(255,255,255,.18);border-radius:18px;background:linear-gradient(135deg,rgba(255,203,5,.18),rgba(255,255,255,.06));box-shadow:0 8px 22px rgba(0,0,0,.12)}.profile-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.profile-head strong{font-size:.92rem}.profile-actions{display:flex;gap:6px;align-items:center}.profile-actions button{border:0;border-radius:999px;background:#e5e7eb;color:#172554;font-weight:950;padding:8px 10px;cursor:pointer}.profile-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:9px;align-items:stretch}.profile-card{border:1px solid rgba(255,255,255,.13);border-radius:16px;background:rgba(255,255,255,.08);padding:10px}.profile-title{font-size:1.05rem;font-weight:1000;letter-spacing:-.03em;color:#fff}.profile-sub{font-size:.76rem;color:#cbd5e1;font-weight:800;margin-top:3px;line-height:1.25}.profile-big{font-size:2rem;font-weight:1000;letter-spacing:-.05em;margin:4px 0;color:#ffcb05}.profile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}.profile-mini{border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(0,0,0,.12);padding:8px}.profile-mini b{display:block;color:#fff;font-size:1rem}.profile-mini span{display:block;color:#cbd5e1;font-size:.68rem;font-weight:800;margin-top:2px}.profile-list{display:grid;gap:5px;margin-top:8px}.profile-pill{display:flex;justify-content:space-between;gap:8px;border:1px solid rgba(255,255,255,.1);border-radius:999px;background:rgba(255,255,255,.07);padding:7px 9px;font-size:.73rem;font-weight:850;color:#e5e7eb}.profile-note{font-size:.72rem;color:#cbd5e1;line-height:1.25;margin:8px 0 0}.profile-panel-collapsed .profile-hero,.profile-panel-collapsed .profile-note{display:none!important}@media(max-width:700px){.profile-hero{grid-template-columns:1fr}.profile-grid{grid-template-columns:repeat(2,1fr)}.profile-head{align-items:flex-start}.profile-actions{flex-direction:column;align-items:flex-end}}';
     doc.head.appendChild(css);
   }
-  function ensureControls(){
-    var dock=doc.getElementById('quickSearchDock');
-    if(!dock || doc.getElementById('collectionViewFilter')) return;
-    dock.insertAdjacentHTML('beforeend','<div class="collection-filter-bar"><select id="collectionViewFilter" aria-label="Collection view filter"><option value="all">Show All Pokémon</option><option value="owned">Show Owned / Checked</option><option value="missing">Show Missing / Unchecked</option><option value="wishlist">Show Wishlist Only</option><option value="missing-wishlist">Show Missing + Wishlist</option></select><div class="collection-filter-status" id="collectionFilterStatus">Collection filter ready</div></div>');
-    var sel=doc.getElementById('collectionViewFilter');
-    if(sel&&!sel._wired){sel.addEventListener('change',applyCollectionFilter);sel._wired=true;}
+  function ensureProfilePanel(){
+    if(doc.getElementById('collectionProfilePanel')) return;
+    var anchor=doc.getElementById('statsPanel') || doc.getElementById('quickSearchDock') || doc.querySelector('header .wrap') || doc.querySelector('header');
+    var panel='<section class="collection-profile-panel" id="collectionProfilePanel" aria-label="Collection profile summary"><div class="profile-head"><strong>Collection Profile</strong><div class="profile-actions"><button type="button" id="profileMiniBtn">Hide Profile</button><button type="button" id="profileShareBtn">Share Profile</button></div></div><div class="profile-hero"><div class="profile-card"><div class="profile-title" id="profileTitle">Collector Profile</div><div class="profile-sub" id="profileSub">Your National Dex progress summary.</div><div class="profile-big" id="profilePercent">0%</div><div class="profile-grid" id="profileGrid"></div></div><div class="profile-card"><div class="profile-title">Best Progress</div><div class="profile-sub">Top regions and next targets.</div><div class="profile-list" id="profileLists"></div></div></div><p class="profile-note" id="profileNote">Profile updates from your checked Pokémon and wishlist stars.</p></section>';
+    if(anchor && anchor.insertAdjacentHTML) anchor.insertAdjacentHTML(anchor.id==='quickSearchDock'?'afterend':'beforebegin',panel); else doc.body.insertAdjacentHTML('afterbegin',panel);
+    var mini=doc.getElementById('profileMiniBtn');
+    if(mini&&!mini._wired){mini.addEventListener('click',function(){var p=doc.getElementById('collectionProfilePanel');p.classList.toggle('profile-panel-collapsed');mini.textContent=p.classList.contains('profile-panel-collapsed')?'Show Profile':'Hide Profile';});mini._wired=true;}
+    var share=doc.getElementById('profileShareBtn');
+    if(share&&!share._wired){share.addEventListener('click',shareProfile);share._wired=true;}
   }
-  function ensureStars(){
-    var wishes=wishSet();
-    rows().forEach(function(row){
-      var num=getNum(row); if(!num) return;
-      if(!row.querySelector('.wishlist-star')){
-        var star=doc.createElement('button');
-        star.type='button'; star.className='wishlist-star'; star.setAttribute('aria-label','Toggle wishlist for #'+num); star.textContent='☆';
-        star.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();toggleWish(num);});
-        row.appendChild(star);
-      }
-      row.classList.toggle('wishlisted',!!wishes[num]);
-      var s=row.querySelector('.wishlist-star'); if(s){s.classList.toggle('active',!!wishes[num]);s.textContent=wishes[num]?'★':'☆';}
-    });
+  function regionData(){var map={};rows().forEach(function(r){var reg=r.dataset.region||'Unknown';if(!map[reg])map[reg]={done:0,total:0};map[reg].total++;var b=getBox(r);if(b&&b.checked)map[reg].done++;});return map;}
+  function titleFor(percent,owned){if(owned===0)return 'New Dex Collector';if(percent<10)return 'Rookie Trainer';if(percent<25)return 'Route Scout';if(percent<50)return 'Regional Collector';if(percent<75)return 'Dex Veteran';if(percent<100)return 'National Dex Hunter';return 'National Completionist';}
+  function nextMissing(){var out=[];rows().some(function(r){var b=getBox(r);if(b&&!b.checked){out.push('#'+getNum(r)+' '+getName(r));}return out.length>=5;});return out;}
+  function wishlistNames(){var set={};readWish().forEach(function(n){set[n]=true});var out=[];rows().some(function(r){var n=getNum(r);if(set[n])out.push('#'+n+' '+getName(r));return out.length>=5;});return out;}
+  function renderProfile(){
+    ensureProfileStyle();ensureProfilePanel();
+    var allRows=rows(), total=allRows.length, owned=allRows.filter(function(r){var b=getBox(r);return b&&b.checked}).length, missing=total-owned, wishes=readWish().length, percent=pct(owned,total);
+    var title=titleFor(percent,owned);
+    var t=doc.getElementById('profileTitle'), sub=doc.getElementById('profileSub'), big=doc.getElementById('profilePercent'), grid=doc.getElementById('profileGrid'), lists=doc.getElementById('profileLists'), note=doc.getElementById('profileNote');
+    if(t)t.textContent=title;
+    if(sub)sub.textContent=owned+' owned out of '+total+' Pokémon · '+missing+' still missing.';
+    if(big)big.textContent=percent+'%';
+    if(grid)grid.innerHTML='<div class="profile-mini"><b>'+owned+'</b><span>Owned</span></div><div class="profile-mini"><b>'+missing+'</b><span>Missing</span></div><div class="profile-mini"><b>'+wishes+'</b><span>Wishlist</span></div><div class="profile-mini"><b>'+pct(wishes,Math.max(1,missing))+'%</b><span>Wishlist pressure</span></div><div class="profile-mini"><b>'+nextMissing().length+'</b><span>Next visible targets</span></div><div class="profile-mini"><b>'+percent+'%</b><span>National progress</span></div>';
+    var map=regionData();
+    var regs=Object.keys(map).sort(function(a,b){return pct(map[b].done,map[b].total)-pct(map[a].done,map[a].total)}).slice(0,3);
+    var next=nextMissing();
+    var wish=wishlistNames();
+    var html='';
+    regs.forEach(function(r){html+='<div class="profile-pill"><span>'+r+'</span><span>'+map[r].done+'/'+map[r].total+' · '+pct(map[r].done,map[r].total)+'%</span></div>';});
+    html+='<div class="profile-pill"><span>Next targets</span><span>'+(next.length?next.join(', '):'None')+'</span></div>';
+    html+='<div class="profile-pill"><span>Wishlist preview</span><span>'+(wish.length?wish.join(', '):'None yet')+'</span></div>';
+    if(lists)lists.innerHTML=html;
+    if(note)note.textContent='Profile updates instantly when you check Pokémon or star wishlist targets.';
   }
-  function toggleWish(num){
-    var list=readWish();
-    var i=list.indexOf(num);
-    if(i===-1) list.push(num); else list.splice(i,1);
-    list.sort(function(a,b){return parseInt(a,10)-parseInt(b,10)});
-    writeWish(list);
-    ensureStars();
-    applyCollectionFilter();
-    try{var st=doc.getElementById('statusLine'); if(st)st.textContent=(i===-1?'Added #'+num+' to wishlist.':'Removed #'+num+' from wishlist.');}catch(e){}
+  function shareProfile(){
+    var allRows=rows(), total=allRows.length, owned=allRows.filter(function(r){var b=getBox(r);return b&&b.checked}).length, missing=total-owned, wishes=readWish().length, percent=pct(owned,total);
+    var text='My National Pokédex collection profile: '+owned+'/'+total+' owned ('+percent+'%), '+missing+' missing, '+wishes+' on wishlist. Rank: '+titleFor(percent,owned)+'.';
+    if(navigator.share){navigator.share({title:'National Pokédex Collection Profile',text:text}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(text).then(function(){var st=doc.getElementById('statusLine');if(st)st.textContent='Collection profile copied.';});}else{win.alert(text);}
   }
-  function visibleBase(row){return !row.classList.contains('search-hidden');}
-  function applyCollectionFilter(){
-    ensureStars();
-    var sel=doc.getElementById('collectionViewFilter');
-    var mode=sel?sel.value:'all';
-    var wishes=wishSet();
-    var shown=0, owned=0, missing=0, wished=0;
-    rows().forEach(function(row){
-      var box=getBox(row), num=getNum(row), isOwned=!!(box&&box.checked), isWish=!!wishes[num];
-      if(isOwned) owned++; else missing++;
-      if(isWish) wished++;
-      var pass=true;
-      if(mode==='owned') pass=isOwned;
-      else if(mode==='missing') pass=!isOwned;
-      else if(mode==='wishlist') pass=isWish;
-      else if(mode==='missing-wishlist') pass=!isOwned && isWish;
-      row.classList.toggle('collection-hidden',!pass);
-      if(pass && visibleBase(row)) shown++;
-    });
-    Array.prototype.slice.call(doc.querySelectorAll('.region-section')).forEach(function(section){
-      var any=Array.prototype.slice.call(section.querySelectorAll('.row')).some(function(row){return !row.classList.contains('search-hidden')&&!row.classList.contains('collection-hidden');});
-      section.classList.toggle('search-hidden',!any);
-    });
-    var cs=doc.getElementById('collectionFilterStatus');
-    if(cs) cs.textContent=shown+' shown · '+owned+' owned · '+missing+' missing · '+wished+' wished';
-    var qc=doc.getElementById('quickSearchCount');
-    if(qc){var q=doc.getElementById('quickPokemonSearch');var hasQ=q&&q.value.trim();qc.textContent=(hasQ?shown+' result'+(shown===1?'':'s'):'Search '+rows().length+' Pokémon');}
-    var dock=doc.getElementById('quickSearchDock');
-    if(dock)dock.classList.toggle('no-results',shown===0);
-  }
-  ensureStyle();
-  ensureControls();
-  ensureStars();
-  if(!injectCollectionFiltersUX._docWired){
-    doc.addEventListener('change',function(e){if(e.target&&e.target.matches&&e.target.matches('input[type="checkbox"][data-num]'))setTimeout(applyCollectionFilter,0);});
-    injectCollectionFiltersUX._docWired=true;
-  }
-  win.DexWishlist={apply:applyCollectionFilter,reset:function(){writeWish([]);ensureStars();applyCollectionFilter();}};
-  applyCollectionFilter();
+  if(!injectCollectionProfileUX._wired){doc.addEventListener('change',function(e){if(e.target&&e.target.matches&&e.target.matches('input[type="checkbox"][data-num]'))setTimeout(renderProfile,0);});doc.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('.wishlist-star'))setTimeout(renderProfile,80);});injectCollectionProfileUX._wired=true;}
+  win.DexProfile={render:renderProfile,share:shareProfile};
+  renderProfile();
 }
-function injectSearchUX(){`);
-  html=all(html,'updateQuickCount(raw);\n  if(win.Dex && win.Dex.progress)', 'updateQuickCount(raw);\n  if(win.DexWishlist&&win.DexWishlist.apply) win.DexWishlist.apply();\n  if(win.Dex && win.Dex.progress)');
-  html=all(html,'injectStats();injectSearchUX();apply();','injectStats();injectSearchUX();injectCollectionFiltersUX();apply();');
-  if(html.indexOf('V0.5.5-OWNED-WISHLIST')===-1 || html.indexOf('injectCollectionFiltersUX')===-1 || html.indexOf('collectionViewFilter')===-1 || html.indexOf('wishlist-star')===-1) throw new Error('V0.5.5 wishlist patch markers were not applied.');
+function injectCollectionFiltersUX(){`);
+  html=all(html,'injectStats();injectSearchUX();injectCollectionFiltersUX();apply();','injectStats();injectSearchUX();injectCollectionFiltersUX();injectCollectionProfileUX();apply();');
+  html=all(html,'applyCollectionFilter();\n}\nfunction injectSearchUX(){', 'applyCollectionFilter();\nif(win.DexProfile&&win.DexProfile.render) win.DexProfile.render();\n}\nfunction injectSearchUX(){');
+  if(html.indexOf('V0.5.6-COLLECTION-PROFILE')===-1 || html.indexOf('injectCollectionProfileUX')===-1 || html.indexOf('collectionProfilePanel')===-1) throw new Error('V0.5.6 profile patch markers were not applied.');
   document.open();document.write(html);document.close();
 }).catch(function(e){fail(e.message||e);});
 })();
